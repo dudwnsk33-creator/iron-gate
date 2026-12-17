@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#110f0e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>지하 폐창고 철문</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root{color-scheme:dark;--paper:#efdfc2;--tan:#bea585;--line:#584333;--green:#9ce2a1}
+body{margin:0;background:#100f0e;color:var(--paper);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 38%,#49241b55,transparent 70%),repeating-linear-gradient(110deg,#ffffff02 0 1px,transparent 1px 5px);pointer-events:none}
+main{max-width:500px;margin:auto;position:relative;padding:calc(14px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));display:flex;min-height:100vh;min-height:100svh;flex-direction:column;justify-content:center}
+header{padding:4px 0 8px;touch-action:none}
+.tag{display:flex;gap:14px;justify-content:center;align-items:center;color:#cdaf85;font-size:12px;letter-spacing:4px;font-weight:650}
+.tag:before,.tag:after{content:"";height:1px;width:19%;background:linear-gradient(90deg,transparent,#a27a52)}
+.tag:after{transform:rotate(180deg)}
+h1,h2,p{margin:0}
+h1{font:800 clamp(26px,7.6vw,36px)/1.55 Georgia,"AppleMyungjo","Noto Serif CJK KR",serif;letter-spacing:1px;touch-action:none;padding-top:3px}
+h2{font-size:22px;line-height:1.45;margin-bottom:9px}
+p{color:#d6c5ac;font-size:16px}
+small{color:var(--tan);font-size:13px}
+#art{width:100%;display:block;height:clamp(210px,51vh,495px);height:clamp(210px,51svh,495px);overflow:visible;margin:0 auto}
+#left,#right{transition:transform 1.12s cubic-bezier(.55,.02,.23,1)}
+#valve{transform-origin:200px 207px;transition:transform .6s}
+.open #left{transform:translateX(-225px)}.open #right{transform:translateX(195px)}.open #valve{transform:rotate(100deg)}
+#lamp{animation:pulse 1.65s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.28}50%{opacity:1}}
+@keyframes shake{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
+.shake{animation:shake .26s}
+#controls{display:grid;gap:11px;align-content:center}
+#status{display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:2px;font-size:17px;font-weight:700;color:#ff987c;margin:3px 0 6px}
+#status:before,#status:after{content:"";height:1px;flex:1;background:var(--line)}
+#status svg,button svg{height:22px;width:22px;flex:none}
+button{font:inherit;display:flex;justify-content:center;align-items:center;gap:10px;color:var(--paper);min-height:58px;cursor:pointer;letter-spacing:.5px;font-weight:700;font-size:18px;background:linear-gradient(#352e29,#211e1b);border:1px solid #665747;border-radius:7px;box-shadow:inset 0 1px #ffffff17,0 3px 4px #0005;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(2px);filter:brightness(1.24)}
+.paper{background:linear-gradient(110deg,#c9aa7e,#ebd9b9 40%,#dec6a2 80%,#cdb087);border-color:#efdab2;color:#271912}
+.red{background:linear-gradient(115deg,#541611,#862b21 50%,#631a14);border-color:#ab5440;color:#ffe3ca}
+button:disabled{cursor:default;opacity:.5;background:repeating-linear-gradient(-45deg,#222 0 8px,#2d2927 8px 16px);color:#c9bbab;border-color:#605143}
+.note{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--tan);margin-top:3px}
+#overlay{position:fixed;inset:0;z-index:5;display:flex;background:#0e0b09f7;overflow:auto;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+[hidden]{display:none!important}
+.panel{margin:auto;width:min(100%,420px);background:linear-gradient(145deg,#2c241e,#161413 78%);border:1px solid #815c40;border-radius:12px;padding:22px 18px;display:grid;gap:12px;box-shadow:0 14px 40px #000b,inset 0 0 0 4px #171412}
+.panel p{margin-bottom:8px}
+.row{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
+.panel .tag{margin-bottom:2px}
+#screen{border:3px solid #4b443a;box-shadow:inset 0 4px 9px #000;background:#111613;position:relative;padding:28px 0 17px;border-radius:5px}
+#clock{position:absolute;right:10px;top:5px;color:#c3caac;font:13px monospace}
+#dots{display:flex;justify-content:center;gap:19px;font-size:23px;line-height:30px;color:#ecdfbe}
+#dots i{width:17px;height:17px;border:2px solid #696653;border-radius:50%;margin:6px 0}
+#dots i.on{background:#ffe8bb;border-color:#ffe8bb;box-shadow:0 0 8px #eec98165}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.grid button{font-size:26px;font-weight:600;min-height:clamp(56px,9svh,76px);font-variant-numeric:tabular-nums}
+.grid .erase{font-size:15px}
+#play{width:min(100%,470px);margin:auto;display:grid;gap:14px;touch-action:none}
+#play *{touch-action:none}
+#play h2{margin:0}
+#rail{height:5px;background:#49362b}
+#rail div{width:100%;height:100%;transform-origin:left;background:#e0ba7a}
+.lanes{display:flex;gap:10px}
+.lane{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:14px 6px 10px;min-width:0;height:clamp(272px,55svh,520px);background:linear-gradient(#292622,#1b1917);border:1px solid #8c6d4f}
+.lane.done{border-color:var(--green);color:var(--green)}
+.track{height:100%;position:relative;width:min(58%,112px);background:repeating-linear-gradient(#332e28 0 1px,transparent 1px 7%),#100f0e;margin:16px 0;box-shadow:inset 2px 3px 9px #000,0 0 0 3px #544938}
+.zone{position:absolute;left:0;right:0;background:repeating-linear-gradient(-45deg,#3f8558 0 6px,#37754d 6px 12px);border-block:2px solid var(--green)}
+.needle{position:absolute;left:-10px;right:-10px;height:5px;background:#fff0c8;box-shadow:0 0 9px #ffcc78;transform:translateY(-50%)}
+.pad{background:#742319;color:#ffe7ca;border:1px solid #a44733;border-radius:5px;width:94%;font-size:18px;line-height:54px}
+.done .pad{background:#29563e;border-color:#71b785}
+.settings{text-align:left}
+.settings label{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:46px}
+.settings input{accent-color:#de9a62;width:24px;height:24px}
+.settings input[type=range]{width:47%;height:38px}
+.settings output{min-width:48px;text-align:right;font:15px monospace}
+fieldset{border:1px solid #574535;margin:0;padding:8px;min-width:0;font-size:14px}
+legend{color:#edc08d;font-size:16px}
+textarea{width:100%;font:14px/1.8 monospace;min-height:125px;background:#15120f;color:#dfd1bd;padding:7px;user-select:text;-webkit-user-select:text}
+#notice{color:#efa888;font-size:12px}
+@media(max-height:690px){main{padding-top:6px;padding-bottom:9px}#art{height:44vh;height:44svh}#controls{gap:7px}header{padding:0}h1{font-size:25px}.panel{padding:15px 12px;gap:8px}}
+ .settings .tuning{padding:10px;border-radius:8px;background:#141210}
+.tuning legend{font-weight:bold;letter-spacing:1px}
+.tuning summary{cursor:pointer;min-height:56px;padding:16px 3px;color:#ecd6b7;font-weight:bold}
+.tuning summary span{float:right;font-weight:400;color:#cfb492;font-size:12px;padding-top:2px}
+.tuning details{border-top:1px solid #4b3b2e}
+.tuning details[open]{padding-bottom:8px}
+.tuning label{display:grid;grid-template-columns:70px 1fr 58px;gap:4px}
+.tuning input[type=range]{margin:0;width:100%;min-width:0;touch-action:pan-y}
+.tuning output{font-size:13px}
+.tuning button{width:100%;font-size:15px;margin-top:6px}
+.settings{grid-template-columns:minmax(0,1fr)}
+#limit{font:inherit;background:#30261e;color:var(--paper);padding:0 10px;min-height:56px;border:1px solid #99724f;border-radius:6px;width:44%}
+#limitGroup{padding:12px;border:1px solid #6a4c34;border-radius:8px;background:#171410}
+#limitGroup small{display:block;margin-top:8px}
+</style>
+<main id="main">
+<header id="title"><div class="tag">I 구역</div><h1>지하 폐창고 철문</h1></header>
+<svg id="art" viewBox="0 0 400 438" xmlns="http://www.w3.org/2000/svg" aria-label="배관과 녹슨 금속 바퀴가 달린 철문" role="img">
+<defs>
+<linearGradient id="metal" x2=".82" y2="1"><stop stop-color="#706458"/><stop offset=".18" stop-color="#403e39"/><stop offset=".55" stop-color="#282929"/><stop offset=".82" stop-color="#42392e"/><stop offset="1" stop-color="#28211f"/></linearGradient>
+<linearGradient id="pipe"><stop stop-color="#161314"/><stop offset=".25" stop-color="#55493d"/><stop offset=".42" stop-color="#9c7d5d"/><stop offset=".55" stop-color="#5e4c3b"/><stop offset="1" stop-color="#110f0f"/></linearGradient>
+<linearGradient id="rust" x2=".2" y2="1"><stop stop-color="#d0774e"/><stop offset=".21" stop-color="#983728"/><stop offset=".73" stop-color="#59211b"/><stop offset="1" stop-color="#301615"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#ff4221" stop-opacity=".95"/><stop offset=".45" stop-color="#fe2e13" stop-opacity=".34"/><stop offset="1" stop-color="#ff2710" stop-opacity="0"/></radialGradient>
+<radialGradient id="depth"><stop stop-color="#543526"/><stop offset=".48" stop-color="#211812"/><stop offset="1" stop-color="#050504"/></radialGradient>
+<pattern id="stripe" patternUnits="userSpaceOnUse" width="36" height="28" patternTransform="skewX(-34)"><rect width="36" height="28" fill="#211d19"/><rect width="17" height="28" fill="#b18247"/></pattern>
+<pattern id="slats" patternUnits="userSpaceOnUse" width="100" height="10"><rect width="100" height="10" fill="#100f0e"/><path d="M0 9H100" stroke="#665746"/><path d="M0 7H100" stroke="#343331" stroke-width="4"/></pattern>
+<filter id="rough" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".53" numOctaves="3" seed="23" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+<filter id="patina" x="0" y="0" width="100%" height="100%"><feTurbulence baseFrequency=".055 .024" numOctaves="5" seed="75"/><feColorMatrix values="0 0 0 0 .57 0 0 0 0 .22 0 0 0 0 .06 3 0 0 0 -1.6"/></filter>
+<g id="bolt"><circle cy="1" r="5.5" fill="#0e0e0e"/><path d="M-4 0l2 -3.6h4l2 3.6 -2 3.6h-4Z" fill="#554d43" stroke="#93806a" stroke-width=".8"/><path d="M-2 1L2 -1" stroke="#1a1714"/></g>
+<g id="frame">
+<rect x="8" y="22" width="24" height="398" rx="10" fill="url(#pipe)"/>
+<rect x="34" y="15" width="25" height="406" fill="url(#metal)" stroke="#15120f" stroke-width="3"/>
+<path d="M39 28v380M54 28v380" stroke="#88735a"/>
+<g id="clamps"></g>
+</g>
+<g id="leaf">
+<rect x="52" y="37" width="147" height="363" fill="url(#metal)" stroke="#120f0f" stroke-width="3"/>
+<path d="M68 69H167L181 83V334L166 350H69Z" fill="#262624" stroke="#151412" stroke-width="5"/>
+<path d="M69 349H166L181 334V84" stroke="#786854" fill="none" stroke-width="2"/>
+<path d="M77 81H161L170 90V326L160 338H77Z" fill="url(#metal)" stroke="#514d44" stroke-width="3"/>
+<path d="M84 99H158M84 308H158" stroke="#191817" stroke-width="13"/>
+<path d="M84 105H158M84 314H158" stroke="#736250" stroke-width="2"/>
+<rect x="82" y="114" width="76" height="42" fill="url(#slats)" stroke="#221c17" stroke-width="2"/>
+<rect x="82" y="260" width="76" height="32" fill="url(#slats)" stroke="#221c17" stroke-width="2"/>
+<path d="M53 174H198V239H53Z" fill="#171515" stroke="#605345"/>
+<rect x="58" y="180" width="134" height="52" fill="url(#metal)" stroke="#0e0d0c" stroke-width="3"/>
+<path d="M62 184H190M62 222H190" stroke="#7e6956" stroke-width="2"/>
+<path d="M56 376H198" stroke="#171717" stroke-width="28"/>
+<path d="M56 374H198" stroke="url(#stripe)" stroke-width="19"/>
+<path d="M195 42v353" stroke="#91806a" stroke-width="2"/>
+<g id="leafbolts"></g>
+</g>
+<clipPath id="hole"><rect x="48" y="36" width="304" height="364"/></clipPath>
+</defs>
+<rect x="35" y="22" width="330" height="393" fill="url(#depth)"/>
+<g clip-path="url(#hole)">
+<g stroke="#584434" stroke-width="4" fill="none"><path d="M45 41L174 187H226L355 41M45 397L174 256H226L355 397"/><path d="M94 88V343H306V88ZM130 135V302H270V135ZM154 161V277H246V161Z"/></g>
+<path d="M50 401L179 257H221L350 401" fill="#40251a"/><path d="M138 401L190 257H210L262 401" fill="#661b12"/>
+<g id="right"><use href="#leaf" transform="translate(400) scale(-1 1)"/>
+<rect x="282" y="144" width="60" height="109" rx="5" fill="#100e0d" stroke="#8f755b" stroke-width="2"/>
+<rect x="287" y="150" width="50" height="95" rx="3" fill="#312e2b" stroke="#544d45"/>
+<rect x="292" y="157" width="40" height="18" fill="#0c100f"/>
+<path d="M297 166H326" stroke="#bf5b3e" stroke-width="3" stroke-dasharray="4 4"/>
+<g id="keys"></g>
+<path d="M296 144V131Q296 114 312 114T328 131V144" fill="#691e16" stroke="#171110" stroke-width="4"/>
+<g id="lamp"><circle cx="312" cy="130" r="63" fill="url(#glow)"/><rect x="300" y="119" width="24" height="22" rx="8" fill="#ff3820"/><rect x="304" y="121" width="12" height="15" rx="5" fill="#ffa06e"/></g>
+<path d="M295 130H329M295 138H329M293 144H331" stroke="#251511" stroke-width="3"/>
+</g>
+<g id="left"><use href="#leaf"/>
+<circle cx="200" cy="210" r="75" fill="#090807" opacity=".85"/>
+<circle cx="200" cy="207" r="72" fill="url(#metal)" stroke="#796958" stroke-width="2"/>
+<circle cx="200" cy="207" r="63" fill="#171717" stroke="#0b0b0b" stroke-width="3"/>
+<g id="valve"><g id="spokes"></g>
+<circle cx="200" cy="210" r="54" stroke="#0b0a09" stroke-width="18" fill="none"/>
+<circle cx="200" cy="207" r="54" stroke="url(#rust)" stroke-width="14" fill="none"/>
+<circle cx="200" cy="206" r="60" stroke="#df7043" stroke-width="1.4" opacity=".7" fill="none"/>
+<circle cx="200" cy="207" r="20" fill="url(#rust)" stroke="#261414" stroke-width="3"/>
+<path d="M187 207l6 -11h14l6 11 -6 11h-14Z" fill="url(#metal)" stroke="#b99870" stroke-width="2"/>
+<circle cx="200" cy="207" r="6" fill="#1e1a17"/>
+</g></g></g>
+<use href="#frame"/><use href="#frame" transform="translate(400) scale(-1 1)"/>
+<g id="lintel"><rect x="24" y="11" width="352" height="36" rx="3" fill="url(#metal)" stroke="#100d0c" stroke-width="3"/><path d="M30 15H370M30 43H370" stroke="#806b50"/><rect x="68" y="21" width="264" height="15" fill="url(#stripe)"/><use href="#bolt" x="45" y="29"/><use href="#bolt" x="355" y="29"/></g>
+<use href="#lintel" transform="translate(0 382)"/>
+<rect x="9" y="12" width="382" height="416" filter="url(#patina)" opacity=".49" pointer-events="none"/>
+<rect x="9" y="12" width="382" height="416" filter="url(#rough)" opacity=".39" style="mix-blend-mode:overlay" pointer-events="none"/>
+</svg>
+<section id="controls" aria-live="polite"></section><div id="notice"></div>
+</main>
+<div id="overlay" hidden role="dialog" aria-modal="true"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), art=$('art'),ui=$('controls'),overlay=$('overlay');
+function metalwork(id,n,fn){$(id).innerHTML=Array.from({length:n},(_,i)=>fn(i)).join('')}
+metalwork('clamps',5,i=>`<g transform="translate(0 ${60+i*79})"><rect x="5" y="-9" width="29" height="18" rx="2" fill="url(#metal)" stroke="#1c1411" stroke-width="2"/><use href="#bolt" x="46"/></g>`);
+metalwork('leafbolts',4,i=>`<use href="#bolt" x="${[75,178,76,184][i]}" y="${[57,57,204,347][i]}"/>`);
+metalwork('spokes',8,i=>`<g transform="rotate(${i*45} 200 207)"><path d="M200 155V200" stroke="#150f0d" stroke-width="15"/><path d="M200 155V200" stroke="#843426" stroke-width="10"/><path d="M197 155V190" stroke="#b96646" stroke-width="2"/><use href="#bolt" x="200" y="140"/></g>`);
+metalwork('keys',12,i=>`<rect x="${293+i%3*13}" y="${182+Math.floor(i/3)*14}" width="11" height="10" rx="1" fill="#948474" stroke="#1d1610" stroke-width="1.5"/>`);
+function preset(k){
+ const solo=k==='solo';
+ const rows=solo?[[36,75],[28,85],[23,100],[21,109],[19,119]]:[[32,80,80],[26,90,90],[22,105,112],[21,114,122],[19,124,134]];
+ return {n:3,steps:rows.map(([w,v,h])=>({w,v,h:h??v}))}
+}
+const key='canal.iron.v3', defaults={limit:3,mix:true,sound:true,solo:preset('solo'),duo:preset('duo')};
+const names={code:'비밀번호',solo:'플랫 혼자',duo:'두 사람'};
+let state={jam:false,open:false,log:[],receipt:null,options:defaults,order:''},memory=false;
+try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.options&&Array.isArray(old.log))state=old}catch(e){memory=true}
+const opt=state.options;
+function failures(){return state.log.filter(x=>x.k==='code'&&x.result==='실패').length}
+function checkLimit(){state.jam=opt.limit>0&&failures()>=opt.limit}
+if(!Number.isInteger(opt.limit)){
+ opt.limit=opt.jam===false?0:3;
+ delete opt.jam;
+ // Keep a previous game’s jam until the host changes the limit or starts over.
+}
+function countText(){return opt.limit?'비밀번호 실패 '+failures()+' / '+opt.limit+'회':'비밀번호 실패 '+failures()+'회 · 제한 없음'}
+function warning(){
+ if(!opt.limit)return '실패 횟수 제한이 없습니다.';
+ return countText()+'<br>'+(failures()+1===opt.limit?'이번에 틀리면 모두 뜯기만 가능합니다.':'누적 '+opt.limit+'회 실패하면 뜯기만 가능합니다.')
+}
+for(const k of ['solo','duo']){
+ const old=opt[k];
+ if(!old?.steps){
+  const cfg=preset(k);
+  if(old){
+   cfg.n=old.n;
+   cfg.steps.forEach((step,i)=>{
+    step.w=old.w;step.v=step.h=Math.round(old.v*(1+.09*i));
+   });
+  }
+  opt[k]=cfg;
+ }
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch(e){memory=true}
+$('notice').textContent=memory?'임시 저장 중 · 새로고침하면 기록이 사라집니다.':''}
+let ac,mode='home',alarm,frame,clockTimer,gesture=0,taps=0,previous=0;
+const now=()=>new Date().toTimeString().slice(0,8);
+function sound(f=680,t=.07,g=.055,down=false){
+ if(!opt.sound)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+ if(ac.state!=='running')ac.resume().catch(()=>{});
+ const osc=ac.createOscillator(),amp=ac.createGain(),s=ac.currentTime;
+ osc.type=down?'triangle':'sine';osc.frequency.value=f;
+ if(down)osc.frequency.exponentialRampToValueAtTime(48,s+t);
+ amp.gain.setValueAtTime(.0001,s);amp.gain.exponentialRampToValueAtTime(g,s+.009);amp.gain.exponentialRampToValueAtTime(.0001,s+t);
+ osc.connect(amp);amp.connect(ac.destination);osc.start();osc.stop(s+t+.02)}catch(e){}
+}
+function buzz(ms=15){try{navigator.vibrate?.(ms)}catch(e){}}
+function btn(label,id,css=''){return `<button id="${id}" class="${css}">${label}</button>`}
+const icon=(s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">${s}</svg>`;
+const lock=icon('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'), pry=icon('<path d="M3 21l13-13-1-3 6-3-1 6-3 1L5 22Z"/>'),pad=icon('<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.1m3.9 0h.1m3.9 0h.1M8 15h.1m3.9 0h.1m3.9 0h.1M12 18h.1"/>');
+function modal(content,cls=''){
+ clearInterval(clockTimer);$('main').inert=true;document.body.style.overflow='hidden';
+ overlay.innerHTML=`<section class="panel ${cls}">${content}</section>`;overlay.hidden=false;overlay.scrollTop=0;
+}
+function closeModal(){clearInterval(clockTimer);overlay.hidden=true;overlay.innerHTML='';document.body.style.overflow='';$('main').inert=false}
+function home(){
+ mode='home';closeModal();art.classList.toggle('open',state.open);art.classList.remove('shake');
+ if(state.open){ui.innerHTML='<div id="status" style="color:var(--green)">뜯겨 열림</div><p>철문이 뜯겨 열려 있습니다.<br>지하 폐창고 덱을 평소처럼 조사합니다.</p>';return}
+ ui.innerHTML='<div id="status">'+lock+(state.jam?'잠금장치 굳음':'잠김')+'</div>'+btn((state.jam?lock:pad)+'비밀번호','code','paper')+btn(pry+'뜯기','tear','red')+'<div class="note">조사 시간에만 시도합니다.</div>';
+ $('code').disabled=state.jam;
+ $('code').onclick=()=>confirmTry('code');
+ $('tear').onclick=()=>{mode='choose';modal('<h2>누가 뜯나요?</h2>'+btn('플랫 혼자','solo','paper')+btn('두 사람이 함께','duo','red')+btn('취소','cancel'));
+ $('cancel').onclick=home;for(const k of ['solo','duo'])$(k).onclick=()=>confirmTry(k)}
+}
+function confirmTry(k){
+ mode='confirm';
+ let duo=k==='duo';
+ modal('<div class="tag">'+names[k]+'</div><h2>'+(duo?'두 사람 모두 조사 1회씩 씁니다.':'조사 1회를 씁니다.')+'</h2><p>'+(k==='code'?warning():duo?'시작한 사람만 카드를 가져갑니다.<br>왼쪽은 시작한 사람, 오른쪽은 도우미입니다.':'성공하면 철문이 계속 열려 있습니다.')+'</p><div class="row">'+btn('취소','cancel')+btn('시도한다','yes','paper')+'</div>');
+ $('cancel').onclick=home;
+ $('yes').onclick=()=>{sound(425);state.log.push({time:now(),k,result:'진행 중'});save();k==='code'?keypad():game(k)};
+}
+function keypad(){
+ mode='keypad';let digits=Array.from({length:10},(_,i)=>(i+1)%10);
+ if(opt.mix)do{for(let i=9;i>0;i--){let j=Math.floor(Math.random()*(i+1));[digits[i],digits[j]]=[digits[j],digits[i]]}}while(digits.join('')===state.order);
+ state.order=digits.join('');save();
+ let entry=[];
+ modal('<div class="tag">비밀번호</div><div id="screen"><time id="clock"></time><div id="dots" aria-label="입력 0자리"><i></i><i></i><i></i><i></i></div></div><div class="grid">'+digits.slice(0,9).map(i=>btn(i,'num'+i)).join('')+btn('지우기','erase','erase')+btn(digits[9],'num'+digits[9])+btn('한 칸','back','erase')+'</div>');
+ $('erase').textContent='전체 삭제';$('back').innerHTML='⌫';$('back').setAttribute('aria-label','한 자리 삭제');
+ const update=()=>{$('clock').textContent=now().slice(0,5)};update();clockTimer=setInterval(update,1000);
+ function draw(){[...$('dots').children].forEach((e,i)=>e.classList.toggle('on',i<entry.length));$('dots').setAttribute('aria-label','입력 '+entry.length+'자리')}
+ $('erase').onclick=()=>{entry=[];draw()};$('back').onclick=()=>{entry.pop();draw()};
+ for(const i of digits)$('num'+i).onclick=()=>{
+ if(mode!=='keypad'||entry.length>=4)return;
+ sound();buzz();entry.push(i);draw();
+ if(entry.length===4){
+ const ok=entry.every((v,j)=>(v*13+j*5+19)%31===[19,22,11,24][j]);
+ entry.length=0;finish('code',ok)
+ }};
+}
+function receipt(k){
+ mode='receipt';art.classList.add('open');
+ const msg=k==='code'?'문이 열렸습니다.':'문이 뜯겨 열렸습니다.';
+ ui.innerHTML='<div><h2>'+msg+'</h2><p>'+(k==='duo'?'시작한 사람이 ':'')+'지하 폐창고 카드 1장을 가져가세요.</p></div>'+btn('카드를 가져갔습니다','got','paper');
+ $('got').onclick=()=>{state.receipt=null;save();if(k==='code'){
+ mode='anim';art.classList.remove('open');sound(143,.4,.09,true);ui.innerHTML='<p>철문이 잠깁니다.</p>';setTimeout(home,1150)
+ }else home()}
+}
+function finish(k,ok){
+ if(!['game','keypad'].includes(mode))return;
+ mode='anim';clearTimeout(alarm);cancelAnimationFrame(frame);
+ const last=state.log[state.log.length-1];last.result=ok?'성공':'실패';
+ if(ok){state.receipt=k;state.open=k!=='code'}else if(k==='code')checkLimit();
+ save();closeModal();
+ if(ok){
+ ui.innerHTML='<div id="status">철문이 열립니다.</div>';art.classList.add('open');
+ sound(185,.56,.11,true);buzz(35);setTimeout(()=>sound(260,.26),690);setTimeout(()=>receipt(k),1280)
+ }else{
+ sound(139,.34,.12,true);buzz(50);art.classList.add('shake');
+ let message=k==='code'?(state.jam?'잠금장치가 굳었습니다.':'비밀번호가 틀렸습니다.'):'문이 꿈쩍도 하지 않습니다.';
+ ui.innerHTML='<div><h2>'+message+'</h2><p>'+(k==='code'?countText()+'<br>'+(state.jam?'이제 문은 뜯어야만 열립니다.':'조사 1회를 썼습니다.'):k==='duo'?'두 사람 모두 조사 1회씩 썼습니다.':'조사 1회를 썼습니다.')+'</p></div>'+btn('확인','ok','paper');
+ $('ok').onclick=home
+ }
+}
+function game(k){
+ mode='game';const count=k==='solo'?1:2,cfg=opt[k];let level,stage=0,lanes=[],start=Date.now()+850,deadline=start+18000,ready=start;
+ overlay.innerHTML='<section id="play"><div class="tag">'+names[k]+'</div><h2 id="step"></h2><div id="rail"><div></div></div><div class="lanes"></div><p>초록 구간에서 '+(count===2?'각자 자기 쪽을 ':'화면을 ')+'누르세요.</p></section>';
+ const box=overlay.querySelector('.lanes'),timer=$('rail').firstChild;
+ function prepare(){
+ $('step').textContent=(stage+1)+' / '+cfg.n+' 단계';
+ box.innerHTML='';lanes=[];level=cfg.steps[stage];
+ for(let i=0;i<count;i++){
+ let el=document.createElement('button');el.className='lane';
+ el.innerHTML='<span>'+(count===1?'플랫':i?'도우미':'시작한 사람')+'</span><span class="track"><span class="zone"></span><span class="needle"></span></span><span class="pad">준비</span>';
+ box.appendChild(el);
+ const center=stage===0?50:50+((stage+i)%2?1:-1)*(5+Math.random()*9),target=el.querySelector('.zone');
+ target.style.top=center-level.w/2+'%';target.style.height=level.w+'%';
+ let lane={el,center,done:false,needle:el.querySelector('.needle'),pad:el.querySelector('.pad'),pos:100};
+ lane.needle.style.top=lane.pos+'%';lanes.push(lane);
+ const hit=e=>{e.preventDefault();tap(i)};
+ if(window.PointerEvent)el.addEventListener('pointerdown',hit);
+ else{el.addEventListener('touchstart',hit,{passive:false});el.addEventListener('mousedown',hit)}
+ el.onkeydown=e=>{if(!e.repeat&&[' ','Enter'].includes(e.key))hit(e)}
+ }
+ }
+ function tap(i){
+ if(mode!=='game'||Date.now()<ready||lanes[i].done)return;
+ const l=lanes[i];
+ if(Date.now()>=deadline||Math.abs(l.pos-l.center)>level.w/2){finish(k,false);return}
+ l.done=true;l.el.classList.add('done');l.pad.textContent='성공';sound(505+stage*80);buzz();
+ if(lanes.every(z=>z.done)){
+ if(++stage===cfg.n){finish(k,true);return}
+ ready=Date.now()+530;prepare()
+ }
+ }
+ function tick(){
+ if(mode!=='game')return;
+ const t=Date.now();if(t>=deadline){finish(k,false);return}
+ timer.style.transform='scaleX('+Math.min(1,(deadline-t)/18000)+')';
+ if(t>=ready)lanes.forEach((l,i)=>{
+ if(l.done)return;
+ l.pad.textContent='누르기';
+ const travel=((t-ready)*(i?level.h:level.v)/1000)%200;
+ l.pos=Math.abs(100-travel);
+ l.needle.style.top=l.pos+'%'
+ });
+ frame=requestAnimationFrame(tick)
+ }
+ prepare();alarm=setTimeout(()=>finish(k,false),18850);tick()
+}
+function settings(){
+ if(mode!=='home')return;
+ mode='settings';taps=0;buzz(25);
+ const toggles={mix:'숫자판 섞기',sound:'소리'};
+ const fields={w:['초록 폭',12,50,'%'],v:['바늘 속도',45,155,'%/초'],h:['오른쪽 속도',45,155,'%/초'],n:['단계 수',1,5,'단계']};
+ function slider(k,f,i=''){
+  const id=k+f+i,[label,min,max,unit]=fields[f];
+  const val=i===''?opt[k][f]:opt[k].steps[i][f];
+  return `<label>${f==='v'&&k==='duo'?'왼쪽 속도':label}<input type="range" id="${id}" min="${min}" max="${Math.max(max,val)}" value="${val}"><output id="o${id}">${val+unit}</output></label>`
+ }
+ function tuning(k){
+  return '<fieldset class="tuning" id="box'+k+'"><legend>'+names[k]+'</legend>'+slider(k,'n')+
+   opt[k].steps.map((row,i)=>`<details id="${k}step${i}" ${i===0?'open':''}><summary>${i+1}단계<span id="${k}info${i}"></span></summary>${slider(k,'w',i)+slider(k,'v',i)+(k==='duo'?slider(k,'h',i):'')}</details>`).join('')+
+   btn('기본 난이도 복원',k+'default')+'</fieldset>'
+ }
+ function refresh(k){
+  opt[k].steps.forEach(({w,v,h},i)=>{
+   $(k+'step'+i).hidden=i>=opt[k].n;
+   $(k+'info'+i).textContent=w+'% · '+v+(k==='duo'?' / '+h:'')+'%/초';
+  })
+ }
+ function bind(k){
+  refresh(k);
+  $('box'+k).oninput=e=>{
+   const el=e.target,f=el.id[k.length],i=el.id.slice(k.length+1);
+   const row=f==='n'?opt[k]:opt[k].steps[+i];
+   row[f]=+el.value;
+   $('o'+el.id).textContent=el.value+fields[f][3];
+   refresh(k);save()
+  };
+  $(k+'default').onclick=()=>{
+   opt[k]=preset(k);save();$('box'+k).outerHTML=tuning(k);bind(k)
+  }
+ }
+ const limitGroup='<div id="limitGroup"><label>비밀번호 실패 한도<select id="limit">'+[1,2,3,4,5,0].map(v=>'<option value="'+v+'" '+(v===opt.limit?'selected':'')+'>'+(v?v+'회':'제한 없음')+'</option>').join('')+'</select></label><small id="currentCount"></small><small>테이블 전체의 오답을 누적합니다. 한도를 바꾸면 현재 판에도 바로 적용됩니다.</small></div>';
+ modal('<div class="row"><h2>진행자 설정</h2>'+btn('닫기','close')+'</div>'+btn('새 게임 시작','reset','red')+limitGroup+Object.keys(toggles).map(k=>`<label>${toggles[k]}<input type="checkbox" id="${k}" ${opt[k]?'checked':''}></label>`).join('')+'<small>변경 사항은 바로 저장됩니다.</small>'+'<small>각 단계를 눌러 조절하세요. 단계 수를 줄여도 숨긴 단계의 설정은 남습니다.</small>'+['solo','duo'].map(tuning).join('')+'<small>속도 100%/초는 1초에 한쪽 끝에서 반대쪽 끝까지 이동합니다.</small><b>시도 기록</b><textarea id="logs" readonly aria-label="시도 기록"></textarea>'+btn('기록 복사','copy','paper')+btn('닫기','exit'),'settings');
+ $('close').onclick=$('exit').onclick=home;
+ const updateCount=()=>{$('currentCount').textContent='현재 '+failures()+'회 실패'+(state.open?' · 뜯겨 열림':state.jam?' · 잠금장치 굳음':'')};
+ updateCount();
+ $('limit').onchange=e=>{opt.limit=Number(e.target.value);checkLimit();save();updateCount()};
+ for(let k in toggles)$(k).onchange=e=>{opt[k]=e.target.checked;save();if(k==='sound')sound()};
+ for(const k of ['solo','duo'])bind(k);
+ const log=$('logs');log.value=['순서\t시각\t방식\t결과',...state.log.map((x,i)=>[i+1,x.time,names[x.k],x.result].join('\t'))].join('\n');
+ $('copy').onclick=async e=>{
+ let ok=false,button=e.currentTarget;
+ try{await navigator.clipboard.writeText(log.value);ok=true}catch(err){
+ log.focus();log.select();log.setSelectionRange(0,log.value.length);try{ok=document.execCommand('copy')}catch(e){}}
+ button.textContent=ok?'복사했습니다':'선택된 기록을 복사하세요'
+ };
+ $('reset').onclick=()=>{
+ modal('<h2>새 게임을 시작할까요?</h2><p>철문과 누적 실패, 시도 기록을 초기화합니다.<br>진행자 설정은 유지합니다.</p><div class="row">'+btn('취소','cancel')+btn('초기화','resetYes','red')+'</div>');
+ $('cancel').onclick=()=>{mode='home';settings()};
+ $('resetYes').onclick=()=>{state={options:opt,jam:false,open:false,log:[],receipt:null,order:''};save();home()}
+ }
+}
+const title=$('title');
+title.onpointerdown=e=>{if(!e.isPrimary)return;clearTimeout(gesture);gesture=setTimeout(settings,3000)};
+for(let t of ['pointerup','pointerleave','pointercancel'])title.addEventListener(t,()=>clearTimeout(gesture));
+title.oncontextmenu=e=>e.preventDefault();
+title.onclick=()=>{const t=Date.now();taps=t-previous<620?taps+1:1;previous=t;if(taps>=5)settings()};
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+if(state.log.length&&state.log[state.log.length-1].result==='진행 중')state.log[state.log.length-1].result='중단';
+save();if(state.receipt)receipt(state.receipt);else home();
+</script>
+</html>
