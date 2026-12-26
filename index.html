@@ -89,6 +89,13 @@ textarea{width:100%;font:14px/1.8 monospace;min-height:125px;background:#15120f;
 #limit{font:inherit;background:#30261e;color:var(--paper);padding:0 10px;min-height:56px;border:1px solid #99724f;border-radius:6px;width:44%}
 #limitGroup{padding:12px;border:1px solid #6a4c34;border-radius:8px;background:#171410}
 #limitGroup small{display:block;margin-top:8px}
+.demo .lane{align-items:center;font-weight:700;font-size:18px;border-radius:7px;pointer-events:none;position:relative;overflow:visible}
+.demo .ok{display:grid;gap:10px;grid-auto-flow:column;grid-auto-columns:1fr}.demo .ok button{min-height:58px;padding:6px}
+.demo p{line-height:1.5;font-size:15px;letter-spacing:-.01em}#play.demo .lane{height:clamp(228px,48svh,480px)}#play.demo{gap:11px}.demo p b{display:inline-block;margin-right:7px;padding:1px 8px;border-radius:5px;background:#3b3027;color:#e9bd74;font-size:12.5px;vertical-align:1px}
+.fing{position:absolute!important;width:62px;height:78px;margin:-5px 0 0 -19px;z-index:5;pointer-events:none;transition:transform .07s;filter:drop-shadow(0 4px 5px #000a);transform-origin:19px 5px}
+.fing svg{width:46px;height:58px}.fing.dn{transform:scale(.84)}
+.demo .say{position:absolute;left:0;right:0;top:34%;font:800 34px/1.2 Georgia,"AppleMyungjo","Noto Serif KR","Noto Serif CJK KR",serif;background:#0e0b09d9;padding:12px 0;z-index:4}
+.cnt{font:800 96px/1 Georgia,"Noto Serif KR","Noto Serif CJK KR",serif;margin:auto;color:var(--paper)}
 </style>
 <main id="main">
 <header id="title"><div class="tag">I 구역</div><h1>지하 폐창고 철문</h1></header>
@@ -181,7 +188,7 @@ const key='canal.iron.v3', defaults={limit:3,mix:true,sound:true,solo:preset('so
 const names={code:'비밀번호',solo:'플랫 혼자',duo:'두 사람'};
 let state={jam:false,open:false,log:[],receipt:null,options:defaults,order:''},memory=false;
 try{const old=JSON.parse(localStorage.getItem(key));if(old&&old.options&&Array.isArray(old.log))state=old}catch(e){memory=true}
-const opt=state.options;
+const opt=state.options;if(opt.demo===undefined)opt.demo=true;
 function failures(){return state.log.filter(x=>x.k==='code'&&x.result==='실패').length}
 function checkLimit(){state.jam=opt.limit>0&&failures()>=opt.limit}
 if(!Number.isInteger(opt.limit)){
@@ -244,7 +251,7 @@ function confirmTry(k){
  let duo=k==='duo';
  modal('<div class="tag">'+names[k]+'</div><h2>'+(duo?'두 사람 모두 조사 1회씩 씁니다.':'조사 1회를 씁니다.')+'</h2><p>'+(k==='code'?warning():duo?'시작한 사람만 카드를 가져갑니다.<br>왼쪽은 시작한 사람, 오른쪽은 도우미입니다.':'성공하면 철문이 계속 열려 있습니다.')+'</p><div class="row">'+btn('취소','cancel')+btn('시도한다','yes','paper')+'</div>');
  $('cancel').onclick=home;
- $('yes').onclick=()=>{sound(425);state.log.push({time:now(),k,result:'진행 중'});save();k==='code'?keypad():game(k)};
+ $('yes').onclick=()=>{sound(425);state.log.push({time:now(),k,result:'진행 중'});save();k==='code'?keypad():opt.demo?demo(k):game(k)};
 }
 function keypad(){
  mode='keypad';let digits=Array.from({length:10},(_,i)=>(i+1)%10);
@@ -287,6 +294,52 @@ function finish(k,ok){
  ui.innerHTML='<div><h2>'+message+'</h2><p>'+(k==='code'?countText()+'<br>'+(state.jam?'이제 문은 뜯어야만 열립니다.':'조사 1회를 썼습니다.'):k==='duo'?'두 사람 모두 조사 1회씩 썼습니다.':'조사 1회를 썼습니다.')+'</p></div>'+btn('확인','ok','paper');
  $('ok').onclick=home
  }
+}
+/* 시작 전 예시: 손가락 그림이 대신 눌러 보여 준다. 짝수 번째는 성공, 홀수 번째는 실패 */
+const HAND='<svg viewBox="0 0 62 78" width="62" height="78"><path d="M19 8a6.5 6.5 0 0 1 13 0v25l3-1a6 6 0 0 1 8 2 6 6 0 0 1 8 3 6 6 0 0 1 8 6v14c0 12-8 20-20 20h-5c-8 0-12-4-16-10L5 49c-3-5 3-10 8-6l6 6z" fill="#fff4dc" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round"/><path d="M35 33v11M43 35v10M51 38v8" stroke="#2a1a10" stroke-width="2.4" stroke-linecap="round"/></svg>';
+function demo(k){
+ mode='demo';const count=k==='solo'?1:2,cfg=opt[k],level=cfg.steps[0],ready=[];let n=0,t0=0,lanes=[];
+ overlay.innerHTML='<section id="play" class="demo"><div class="tag">'+names[k]+'</div><h2>예시</h2><div class="lanes"></div><p>바늘이 초록 구간에 있을 때 누르기<br>'+(cfg.n>1?cfg.n+'단계 모두 맞히면 성공, 한 번 벗어나면 실패':'벗어나면 실패')+'</p><div class="ok">'+Array.from({length:count},(_,i)=>btn('이해했어요!','ok'+i,i?'red':'paper')).join('')+'</div></section>';
+ const box=overlay.querySelector('.lanes');
+ function build(){
+  box.innerHTML='';lanes=[];t0=performance.now()+700;
+  for(let i=0;i<count;i++){
+   const el=document.createElement('div'),center=50;el.className='lane';
+   el.innerHTML='<span>'+(count===1?'플랫':i?'도우미':'시작한 사람')+'</span><span class="track"><span class="zone"></span><span class="needle"></span></span><span class="pad">누르기</span><span class="fing">'+HAND+'</span>';box.appendChild(el);
+   el.querySelector('.zone').style.cssText='top:'+(center-level.w/2)+'%;height:'+level.w+'%';
+   const f=el.querySelector('.fing'),pad=el.querySelector('.pad'),needle=el.querySelector('.needle');needle.style.top='100%';
+   lanes.push({el,center,f,pad,needle,pos:100,done:false,miss:n%2===1&&i===count-1})
+  }
+  lanes.forEach(l=>{l.f.style.left=l.pad.offsetLeft+l.pad.offsetWidth*.8+'px';l.f.style.top=l.pad.offsetTop+9+'px'})
+ }
+ function over(ok){lanes.forEach(l=>{l.f.remove()});box.style.position='relative';box.insertAdjacentHTML('beforeend','<div class="say" style="color:'+(ok?'var(--green)':'#ffa287')+'">'+(ok?'성공':'실패')+'</div>');const id=n;setTimeout(()=>{if(mode==='demo'&&id===n){n++;build();tick()}},1500)}
+ function tick(){
+  if(mode!=='demo')return;
+  const t=performance.now()-t0;let stop=false;
+  if(t>=0)lanes.forEach((l,i)=>{
+   if(l.done||stop)return;
+   const v=i?level.h:level.v,go=t*v/1000;l.pos=Math.abs(100-go%200);l.needle.style.top=l.pos+'%';
+   /* 한 번 지나가는 걸 보여 준 뒤 누른다 */
+   const at=l.miss?200+(100-l.center)-level.w/2-16:200+(100-l.center)+(i?3:-2);
+   if(go>=at-v*.05){l.f.classList.add('dn');l.pad.style.filter='brightness(1.35)'}
+   if(go>=at){
+    setTimeout(()=>l.f.classList.remove('dn'),110);
+    if(l.miss){stop=true;l.pad.textContent='벗어남';return}
+    l.done=true;l.el.classList.add('done');l.pad.textContent='성공'
+   }
+  });
+  if(stop)return over(false);
+  if(lanes.every(l=>l.done))return over(true);
+  frame=requestAnimationFrame(tick)
+ }
+ for(let i=0;i<count;i++)$('ok'+i).onclick=()=>{
+  if(ready[i])return;ready[i]=true;sound(500);$('ok'+i).disabled=true;$('ok'+i).textContent='기다리는 중';
+  if([...Array(count).keys()].every(j=>ready[j])){
+   mode='count';cancelAnimationFrame(frame);let c=3;
+   (function down(){if(!c){game(k);return}overlay.innerHTML='<div class="cnt">'+c+'</div>';sound(430);c--;setTimeout(down,620)})()
+  }
+ };
+ build();tick()
 }
 function game(k){
  mode='game';const count=k==='solo'?1:2,cfg=opt[k];let level,stage=0,lanes=[],start=Date.now()+850,deadline=start+18000,ready=start;
@@ -337,7 +390,7 @@ function game(k){
 function settings(){
  if(mode!=='home')return;
  mode='settings';taps=0;buzz(25);
- const toggles={mix:'숫자판 섞기',sound:'소리'};
+ const toggles={mix:'숫자판 섞기',sound:'소리',demo:'뜯기 전에 예시 보여 주기'};
  const fields={w:['초록 폭',12,50,'%'],v:['바늘 속도',45,155,'%/초'],h:['오른쪽 속도',45,155,'%/초'],n:['단계 수',1,5,'단계']};
  function slider(k,f,i=''){
   const id=k+f+i,[label,min,max,unit]=fields[f];
